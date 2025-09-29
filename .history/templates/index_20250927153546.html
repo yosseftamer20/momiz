@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حساب تكلفة المطبعة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../templates/index.html">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>🖨️ نظام حساب تكلفة المطبعة</h2>
+            </div>
+            <div class="nav-links">
+                <a href="#" onclick="showPage('orders')" class="nav-link active">الرئيسية</a>
+                <a href="#" onclick="showPage('materials')" class="nav-link">إعدادات الأسعار</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Work Orders Page -->
+        <div id="orders-page" class="page active">
+            <div class="page-header">
+                <h1>إدارة أوامر التشغيل</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showCreateOrderModal()">
+                        ➕ إنشاء أمر جديد
+                    </button>
+                    <button class="btn btn-success" onclick="calculateSelectedOrders()">
+                        🧮 حساب التكلفة الإجمالية
+                    </button>
+                </div>
+            </div>
+
+            <div class="orders-table-container">
+                <table class="orders-table" id="orders-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="select-all" onchange="toggleSelectAll()">
+                            </th>
+                            <th>رقم الأمر</th>
+                            <th>العميل</th>
+                            <th>المندوب</th>
+                            <th>عدد الورق الإجمالي</th>
+                            <th>تاريخ الإنشاء</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody">
+                        <!-- Orders will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Materials Page -->
+        <div id="materials-page" class="page">
+            <div class="page-header">
+                <h1>إعدادات أسعار الخامات</h1>
+                <div class="header-actions">
+                    <button class="btn btn-warning" onclick="initializeDefaultMaterials()">
+                        🔄 استعادة الأسعار الافتراضية
+                    </button>
+                    <button class="btn btn-success" onclick="saveMaterialPrices()">
+                        💾 حفظ التغييرات
+                    </button>
+                </div>
+            </div>
+
+            <div class="materials-container">
+                <div class="materials-grid" id="materials-grid">
+                    <!-- Materials will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="results-page" class="page">
+            <div class="page-header">
+                <h1>نتائج الحساب</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="showPage('orders')">
+                        ↩️ العودة للرئيسية
+                    </button>
+                    <button class="btn btn-primary" onclick="printResults()">
+                        🖨️ طباعة الإيصال
+                    </button>
+                </div>
+            </div>
+
+            <div class="results-container" id="results-container">
+                <!-- Results will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Order Modal -->
+    <div id="create-order-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إنشاء أمر تشغيل جديد</h2>
+                <span class="close" onclick="closeCreateOrderModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="create-order-form">
+                    <div class="form-group">
+                        <label for="order-number">رقم أمر التشغيل *</label>
+                        <input type="text" id="order-number" name="order_number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="client-name">اسم العميل *</label>
+                        <input type="text" id="client-name" name="client_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salesperson-name">اسم المندوب</label>
+                        <input type="text" id="salesperson-name" name="salesperson_name">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sheets-per-container">عدد الورق بالماعون</label>
+                            <input type="number" id="sheets-per-container" name="sheets_per_container" step="0.1"
+                                min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="total-sheets">عدد الورق الإجمالي *</label>
+                            <input type="number" id="total-sheets" name="total_sheets" required min="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pieces-count">عدد القطع</label>
+                            <input type="number" id="pieces-count" name="pieces_count" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>الخامات المستخدمة:</label>
+                        <div class="materials-selection" id="materials-selection">
+                            <!-- Materials checkboxes will be loaded here -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeCreateOrderModal()">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="saveNewOrder()">حفظ الأمر</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>جاري التحميل...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="../static/"></script>
+</body>
+
+</html>
